@@ -1,0 +1,64 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: courier-postgres
+    environment:
+      POSTGRES_USER: courier
+      POSTGRES_PASSWORD: courier
+      POSTGRES_DB: courier_platform
+    ports:
+      - '5432:5432'
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U courier -d courier_platform']
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  redis:
+    image: redis:7-alpine
+    container_name: courier-redis
+    ports:
+      - '6379:6379'
+    healthcheck:
+      test: ['CMD', 'redis-cli', 'ping']
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: courier-api
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    environment:
+      NODE_ENV: development
+      PORT: 3000
+      DB_HOST: postgres
+      DB_PORT: 5432
+      DB_USERNAME: courier
+      DB_PASSWORD: courier
+      DB_NAME: courier_platform
+      REDIS_HOST: redis
+      REDIS_PORT: 6379
+      URBANEBOLT_BASE_URL: ${URBANEBOLT_BASE_URL:-https://customer-api-uat.urbanebolt.com}
+      URBANEBOLT_EMAIL: ${URBANEBOLT_EMAIL:-}
+      URBANEBOLT_PASSWORD: ${URBANEBOLT_PASSWORD:-}
+      URBANEBOLT_API_KEY: ${URBANEBOLT_API_KEY:-}
+      RETRY_MAX_ATTEMPTS: 3
+      RETRY_INITIAL_DELAY_MS: 500
+      RETRY_MAX_DELAY_MS: 5000
+      HTTP_TIMEOUT_MS: 15000
+      BULK_MAX_ORDERS: 100
+      BULK_CONCURRENCY: 10
+    ports:
+      - '3000:3000'
+
+volumes:
+  postgres_data:

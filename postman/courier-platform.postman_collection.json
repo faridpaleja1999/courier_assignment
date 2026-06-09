@@ -1,0 +1,82 @@
+{
+  "info": {
+    "name": "Multi-Courier Integration Platform",
+    "description": "Unified courier-agnostic API for the Ease Commerce assignment",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:3000" },
+    { "key": "orderId", "value": "ORD-2024-001" },
+    { "key": "batchId", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "List Supported Couriers",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/v1/couriers/supported"
+      }
+    },
+    {
+      "name": "Create Order (MockCourier)",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"courier_partner\": \"mockcourier\",\n  \"order_id\": \"{{orderId}}\",\n  \"pickup_address\": {\n    \"name\": \"Warehouse A\",\n    \"phone\": \"9876543210\",\n    \"line1\": \"12 Industrial Area\",\n    \"city\": \"Bengaluru\",\n    \"state\": \"Karnataka\",\n    \"pincode\": \"560001\"\n  },\n  \"delivery_address\": {\n    \"name\": \"Customer One\",\n    \"phone\": \"9123456780\",\n    \"line1\": \"45 Residency Road\",\n    \"city\": \"Bengaluru\",\n    \"state\": \"Karnataka\",\n    \"pincode\": \"560025\"\n  },\n  \"package\": {\n    \"weight_kg\": 1.2,\n    \"description\": \"Sample package\"\n  },\n  \"payment\": {\n    \"mode\": \"PREPAID\"\n  }\n}"
+        },
+        "url": "{{baseUrl}}/api/v1/orders"
+      }
+    },
+    {
+      "name": "Track Order",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/orders/{{orderId}}/track?courier_partner=mockcourier&refresh=true",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "v1", "orders", "{{orderId}}", "track"],
+          "query": [
+            { "key": "courier_partner", "value": "mockcourier" },
+            { "key": "refresh", "value": "true" }
+          ]
+        }
+      }
+    },
+    {
+      "name": "Cancel Order",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"courier_partner\": \"mockcourier\",\n  \"reason\": \"Customer changed mind\"\n}"
+        },
+        "url": "{{baseUrl}}/api/v1/orders/{{orderId}}/cancel"
+      }
+    },
+    {
+      "name": "Bulk Create Orders",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"orders\": [\n    {\n      \"courier_partner\": \"mockcourier\",\n      \"order_id\": \"BULK-001\",\n      \"pickup_address\": {\n        \"name\": \"Warehouse A\",\n        \"phone\": \"9876543210\",\n        \"line1\": \"12 Industrial Area\",\n        \"city\": \"Bengaluru\",\n        \"state\": \"Karnataka\",\n        \"pincode\": \"560001\"\n      },\n      \"delivery_address\": {\n        \"name\": \"Customer One\",\n        \"phone\": \"9123456780\",\n        \"line1\": \"45 Residency Road\",\n        \"city\": \"Bengaluru\",\n        \"state\": \"Karnataka\",\n        \"pincode\": \"560025\"\n      },\n      \"package\": { \"weight_kg\": 1.0 },\n      \"payment\": { \"mode\": \"PREPAID\" }\n    },\n    {\n      \"courier_partner\": \"mockcourier\",\n      \"order_id\": \"BULK-002\",\n      \"pickup_address\": {\n        \"name\": \"Warehouse A\",\n        \"phone\": \"9876543210\",\n        \"line1\": \"12 Industrial Area\",\n        \"city\": \"Bengaluru\",\n        \"state\": \"Karnataka\",\n        \"pincode\": \"560001\"\n      },\n      \"delivery_address\": {\n        \"name\": \"Customer Two\",\n        \"phone\": \"9123456781\",\n        \"line1\": \"88 MG Road\",\n        \"city\": \"Bengaluru\",\n        \"state\": \"Karnataka\",\n        \"pincode\": \"560001\"\n      },\n      \"package\": { \"weight_kg\": 2.0 },\n      \"payment\": { \"mode\": \"COD\", \"cod_amount\": 500 }\n    }\n  ]\n}"
+        },
+        "url": "{{baseUrl}}/api/v1/orders/bulk"
+      }
+    },
+    {
+      "name": "Get Bulk Batch Status",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/v1/orders/bulk/{{batchId}}"
+      }
+    }
+  ]
+}
